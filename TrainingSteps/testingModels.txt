@@ -1,0 +1,41 @@
+There are three part to the next steps:
+
+1) Generating training datasets for pileup sample, for single particle + ttbar. Issue here is that pileup samples are super large, and don't fit within the memory of the GPU. We are working on batching this up, but right now this means that we have to test a bit with the maximum tracks we can samples from a given file.
+
+Input RDO files are @ /usatlas/u/sabidi/atlasDisk/RDORootFiles/v4/
+A few output TF dataset are @ /usatlas/u/sabidi/atlasDisk/tfData/v7/extrap
+
+2) Once a decent number of datasets from above are created, we need to find a semi-optimal mixture of how many each type of track we want, and how many can fit in a GPU. This would involve making different sublist of the tf-datasets created above
+
+3) We have to train on each of these combination, messing around with the learning rate + model size
+
+
+To do this:
+
+Step A)
+git clone https://gitlab.cern.ch/sabidi/trackmltraining.git TrackMLTraining
+
+Check out BatchedDatasets branch
+
+
+---------------------------
+To setup step 1)
+
+source TrackMLTraining/setup.sh
+cd TrackMLTraining/submission/
+python submit.py --doTFDataset --submitCondor --useBNLGPU
+
+
+The joblist is @ submission/jobListDataset.py. You can find examples of how input and output are structured. 'nTracks':XXXX controls the number of tracks that can be sampled
+
+
+---------------------------
+For step 3)
+source TrackMLTraining/setup.sh
+cd TrackMLTraining/submission/
+python submit.py --doTraining --submitCondor --useBNLGPU
+
+The joblist is @ submission/jobListTraining.py. Info control learning rate + batch size is in the joblist. 'NNType':"XXXX" control the NN architecture in the back
+You can see how this is used @ https://gitlab.cern.ch/sabidi/trackmltraining/-/blob/BatchedDatasets/DeepLearning/src/models_tf/MLP.py?ref_type=heads#L97
+
+We have to play with the number of layers and nodes in the "big_noDrop" size. We need to clean up and delete all the other ones

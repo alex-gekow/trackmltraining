@@ -1,0 +1,10 @@
+models/*.h5
+models/*progress
+models/*.json
+models/*.pdf
+models/*model
+models/old*
+plots/
+scaling/
+pickles/
+training_output/
